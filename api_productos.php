@@ -32,7 +32,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if ($action == 'create') {
         $stmt = $pdo->prepare("INSERT INTO productos (nombre, categoria, precio_compra, precio_venta, stock) VALUES (?, ?, ?, ?, ?)");
         $stmt->execute([$data['nombre'], $data['categoria'], $data['precio_compra'], $data['precio_venta'], $data['stock']]);
-        echo json_encode(['status' => 'success']);
+        
+        echo json_encode(['status' => 'success', 'id' => $pdo->lastInsertId()]);
     } 
     elseif ($action == 'update') {
         $stmt = $pdo->prepare("UPDATE productos SET nombre = ?, precio_venta = ?, stock = ? WHERE id = ?");

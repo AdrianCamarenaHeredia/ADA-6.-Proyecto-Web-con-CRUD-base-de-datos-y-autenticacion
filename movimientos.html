@@ -9,7 +9,6 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
 <div class="d-flex">
     <div class="sidebar col-md-2 p-0">
         <h4 class="text-center py-4 border-bottom border-secondary"><i class="fas fa-boxes"></i> StockFácil</h4>
@@ -20,70 +19,135 @@
     </div>
 
     <div class="content col-md-10 bg-light">
-        <h2 class="mb-4 pb-2 border-bottom">Registro de Movimientos</h2>
+        <h2 class="mb-4 pb-2 border-bottom">Registro de Movimientos (Múltiple)</h2>
 
         <div class="row">
-            <div class="col-md-4">
-                <div class="card shadow-sm border-0">
-                    <div class="card-header bg-success text-white">Registrar Entrada / Salida</div>
+            <!-- Formulario de Registro -->
+            <div class="col-md-7">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-success text-white">Configurar Movimiento</div>
                     <div class="card-body">
                         <form id="formMovimiento" class="needs-validation" novalidate>
-                            <div class="mb-2">
-                                <label class="form-label">Tipo de Movimiento</label>
-                                <select class="form-select" name="tipo" required>
-                                    <option value="">Seleccione...</option>
-                                    <option value="entrada">Entrada (Compra)</option>
-                                    <option value="salida">Salida (Venta/Merma)</option>
-                                </select>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Tipo de Movimiento</label>
+                                    <select class="form-select" name="tipo" id="tipoMovimiento" required>
+                                        <option value="">Seleccione...</option>
+                                        <option value="entrada">Entrada (Compra)</option>
+                                        <option value="salida">Salida (Venta)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6" id="divDistribuidor" style="display:none;">
+                                    <label class="form-label fw-bold">Distribuidor Global</label>
+                                    <select class="form-select" name="distribuidor" id="distribuidorGlobal">
+                                        <option value="Ninguno">Ninguno</option>
+                                        <option value="Distribuidora Escolar S.A.">Distribuidora Escolar S.A.</option>
+                                        <option value="Papeles del Norte">Papeles del Norte</option>
+                                        <option value="Proveedor Central">Proveedor Central</option>
+                                    </select>
+                                </div>
                             </div>
-                            <div class="mb-2">
-                                <label class="form-label">Producto</label>
-                                <select class="form-select" name="producto_id" id="selectProductos" required>
-                                    <option value="">Seleccione el producto...</option>
-                                    <!-- JS llenará esto -->
-                                </select>
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label">Cantidad</label>
-                                <input type="number" class="form-control" name="cantidad" min="1" required>
-                            </div>
+
                             <div class="mb-3">
-                                <label class="form-label">Proveedor (Opcional)</label>
-                                <select class="form-select">
-                                    <option value="">Ninguno</option>
-                                    <option>Distribuidora Escolar S.A.</option>
-                                    <option>Papeles del Norte</option>
-                                </select>
+                                <label class="form-label fw-bold">Agregar Producto</label>
+                                <div class="input-group">
+                                    <select class="form-select" id="selectProductos">
+                                        <option value="">Buscar producto...</option>
+                                    </select>
+                                    <button class="btn btn-primary" type="button" onclick="agregarProductoALista()">
+                                        <i class="fas fa-cart-plus"></i> Añadir
+                                    </button>
+                                </div>
                             </div>
-                            <button type="submit" class="btn btn-success w-100">Registrar Movimiento</button>
+
+                            <!-- Lista Dinámica de Productos -->
+                            <table class="table table-bordered align-middle" id="tablaListaProductos">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th style="width: 100px;">Cant.</th>
+                                        <th>Distribuidor</th>
+                                        <th style="width: 50px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- JS inyectará las filas aquí -->
+                                </tbody>
+                            </table>
+
+                            <button type="submit" class="btn btn-success w-100 mt-3" id="btnSubmit">
+                                <i class="fas fa-save me-2"></i> Procesar Movimiento
+                            </button>
                         </form>
                     </div>
                 </div>
             </div>
 
-            <div class="col-md-8">
+            <!-- Historial -->
+            <div class="col-md-5">
                 <div class="card shadow-sm border-0">
                     <div class="card-header bg-dark text-white">Historial Reciente</div>
-                    <div class="card-body">
-                        <table class="table table-sm table-hover">
+                    <div class="card-body p-0">
+                        <table class="table table-sm table-hover mb-0">
                             <thead>
                                 <tr>
-                                    <th>Fecha</th>
-                                    <th>Tipo</th>
                                     <th>Producto</th>
                                     <th>Cant.</th>
-                                    <th>Usuario</th>
+                                    <th>Distribuidor</th>
                                 </tr>
                             </thead>
-                            <tbody id="tablaMovimientos">
-                                <!-- JS llenará esto -->
-                            </tbody>
+                            <tbody id="tablaMovimientos"></tbody>
                         </table>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+</div>
+
+<!-- MODAL: Configuración Avanzada por Producto (El Engranaje) -->
+<div class="modal fade" id="modalConfigProducto" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-warning">
+        <h5 class="modal-title"><i class="fas fa-cogs"></i> Configurar Distribuidores: <span id="modalNombreProd"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="checkMantenerDist">
+            <label class="form-check-label fw-bold" for="checkMantenerDist">
+                Mantener estos distribuidores aunque cambie el Distribuidor Global
+            </label>
+        </div>
+        
+        <p class="text-muted small">Puedes dividir la cantidad total entre varios distribuidores.</p>
+        
+        <table class="table table-sm" id="tablaSplit">
+            <thead>
+                <tr>
+                    <th>Distribuidor</th>
+                    <th style="width: 120px;">Cantidad</th>
+                    <th style="width: 50px;"></th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        
+        <button class="btn btn-sm btn-outline-primary" onclick="agregarFilaSplit()">
+            <i class="fas fa-plus"></i> Añadir otro distribuidor
+        </button>
+        <div class="mt-2 text-end fw-bold">
+            Total asignado: <span id="totalAsignado">0</span> / <span id="totalRequerido">0</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        <button type="button" class="btn btn-primary" onclick="guardarConfigProducto()">Guardar Configuración</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
